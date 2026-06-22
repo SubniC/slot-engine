@@ -115,7 +115,7 @@ class SlotEngineTest extends TestCase
             new TimeSlot(CarbonImmutable::parse('2023-07-01 11:00:00'), 7200),
         ];
 
-        // CASO 1: Calcula la ventana de los slots
+        // CASE 1: Computes the window from the slots
         $mergedSlotBag = $this->slotEngine->bagFromArray($slotList);
         $this->assertInstanceOf(SlotBag::class, $mergedSlotBag);
         $this->assertEquals('2023-07-01 09:00:00', $mergedSlotBag->getWindow()->getStart()->format('Y-m-d H:i:s'));
@@ -128,11 +128,11 @@ class SlotEngineTest extends TestCase
         $this->assertEquals('2023-07-01 11:00:00', $mergedSlotBag[2]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-01 13:00:00', $mergedSlotBag[2]->getEnd()->format('Y-m-d H:i:s'));
 
-        // CASO 2: sin slots
+        // CASE 2: no slots
         $emptyBag = $this->slotEngine->bagFromArray();
         $this->assertNull($emptyBag);
 
-        // CASO 3: Con una ventana predefinida parcial
+        // CASE 3: With a partial predefined window
         $window = new TimeSlot(CarbonImmutable::parse('2023-07-01 09:30:00'), 5400);
         $mergedSlotBag = $this->slotEngine->bagFromArray($slotList, $window);
         $this->assertInstanceOf(SlotBag::class, $mergedSlotBag);
@@ -148,7 +148,7 @@ class SlotEngineTest extends TestCase
      */
     public function testMergedBagFromArray()
     {
-        // CASO 1: Calcula la ventana de los slots
+        // CASE 1: Computes the window from the slots
         $slotList = [
             new TimeSlot(CarbonImmutable::parse('2023-07-01 09:00:00'), 3600),
             new TimeSlot(CarbonImmutable::parse('2023-07-01 10:00:00'), 1800),
@@ -165,11 +165,11 @@ class SlotEngineTest extends TestCase
         $this->assertEquals('2023-07-01 11:00:00', $mergedSlotBag[1]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-01 13:00:00', $mergedSlotBag[1]->getEnd()->format('Y-m-d H:i:s'));
 
-        // CASO 2: sin slots
+        // CASE 2: no slots
         $emptyBag = $this->slotEngine->mergedFromArray();
         $this->assertNull($emptyBag);
 
-        // CASO 3: Con una ventana predefinida parcial
+        // CASE 3: With a partial predefined window
         $window = new TimeSlot(CarbonImmutable::parse('2023-07-01 10:00:00'), 3600);
         $mergedSlotBag = $this->slotEngine->mergedFromArray($slotList, $window);
         $this->assertInstanceOf(MergedSlotBag::class, $mergedSlotBag);
@@ -179,7 +179,7 @@ class SlotEngineTest extends TestCase
         $this->assertEquals('2023-07-01 10:00:00', $mergedSlotBag[0]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-01 10:30:00', $mergedSlotBag[0]->getEnd()->format('Y-m-d H:i:s'));
 
-        // CASO 4: Con una ventana predefinida parcial y permitiendo parciales
+        // CASE 4: With a partial predefined window, allowing partials
         $window = new TimeSlot(CarbonImmutable::parse('2023-07-01 09:30:00'), 5400);
         $mergedSlotBag = $this->slotEngine->mergedFromArray($slotList, $window, true);
         $this->assertInstanceOf(MergedSlotBag::class, $mergedSlotBag);

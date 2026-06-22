@@ -11,10 +11,6 @@ use PHPUnit\Framework\TestCase;
 
 class SlotProcessorTest extends TestCase
 {
-    // TODO: Ahora las funciones invert y merge tienen mas parametros que estan sin probar
-    //  las dos tienen un parametro $class que indica la clase de de salida de la operacion (tipo de slotbag)
-    //  y la de invert tiene un paraemtro $addTags que permite añadir tags a los slots invertidos.
-    //  todo esto está sin probar
 
     protected SlotProcessor $processor;
 
@@ -160,7 +156,7 @@ class SlotProcessorTest extends TestCase
      */
     public function testInvertSlotBagWorksOnLimits()
     {
-        // Create an slot bag with a slot tha is occupying it fully
+        // Create a slot bag with a slot that occupies it fully
         $slotBag = new SlotBag(
             new TimeSlot(
                 CarbonImmutable::parse('2022-01-01 08:00:00'),

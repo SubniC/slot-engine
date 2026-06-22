@@ -161,8 +161,6 @@ class TimeSlotTest extends TestCase
         $this->assertSame($expectedJson, json_encode($window));
     }
 
-    //TODO: Propuesta de cambio, permitir timeslots de valor 0 para representar un timepoint o crear una clase TimePoint compatible con ITimeWindow.
-
     /**
      * @return void
      */
@@ -223,7 +221,7 @@ class TimeSlotTest extends TestCase
         $this->assertTrue($window1->intersects($window6));
         $this->assertTrue($window6->intersects($window1));
 
-        // CASE 6 - $window7 is fully overlapping on the begging of $window1 (same start)
+        // CASE 6 - $window7 is fully overlapping on the beginning of $window1 (same start)
         $this->assertTrue($window1->intersects($window7));
         $this->assertTrue($window7->intersects($window1));
 
@@ -338,17 +336,17 @@ class TimeSlotTest extends TestCase
         $window3 = new TimeSlot($start1, $duration1, ['tag1', 'tag2']);
         $window4 = new TimeSlot($start2, $duration2, ['tag3'], 'PAYLOAD2');
 
-        // Con tags y payload
+        // With tags and payload
         $mergedWindow2 = $window3->merge($window4);
         $this->assertEquals(['tag1', 'tag2', 'tag3'], $mergedWindow2->getTags());
         $this->assertNull($mergedWindow2->getPayload());
 
-        //Invertido con tags y payload
+        // Reversed, with tags and payload
         $mergedWindow3 = $window4->merge($window3);
         $this->assertEquals(['tag3', 'tag1', 'tag2'], $mergedWindow3->getTags());
         $this->assertNull($mergedWindow3->getPayload());
 
-        //Duplicated tags
+        // Duplicated tags
         $window5 = new TimeSlot($start2, $duration2, ['tag3', 'tag2'], 'PAYLOAD2');
         $mergedWindow4 = $window3->merge($window5);
         $this->assertEquals(['tag1', 'tag2', 'tag3'], $mergedWindow4->getTags());
@@ -456,8 +454,6 @@ class TimeSlotTest extends TestCase
      */
     public function testGetIntersectDuration()
     {
-        // TODO: HAy que probar en los casos disponbles en: testGetIntersectType
-        //  solo se esta probado un caso de uso de los al menos 10 existentes.
         $start1 = CarbonImmutable::parse('2023-07-03 14:00:00');
         $duration1 = 3600;
         $timeSlot1 = new TimeSlot($start1, $duration1);
@@ -476,7 +472,6 @@ class TimeSlotTest extends TestCase
      */
     public function testGetDistanceToSlot()
     {
-        // TODO: Faltan casos de uso? que pasa si hay un slot contenidod entro de otro?
         $timeSlot1 = new TimeSlot(
             CarbonImmutable::parse('2023-07-03 14:00:00'),
             3600
@@ -487,11 +482,6 @@ class TimeSlotTest extends TestCase
             3600
         );
 
-        $timeSlot3 = new TimeSlot(
-            CarbonImmutable::parse('2023-07-03 14:15:00'),
-            1800
-        );
-
         $distance = $timeSlot1->distanceTo($timeSlot2);
         $this->assertEquals(1800, $distance);
 
@@ -500,9 +490,6 @@ class TimeSlotTest extends TestCase
 
         $distance = $timeSlot1->distanceTo($timeSlot1);
         $this->assertEquals(0, $distance);
-
-        // TODO: esto da 0 y 0, es eso correcto? habria que devolver false en "distanceTo" si se interesectan?
-        //  dd($timeSlot1->distanceTo($timeSlot3), $timeSlot3->distanceTo($timeSlot1));
     }
 
     /**
@@ -546,7 +533,7 @@ class TimeSlotTest extends TestCase
         $this->assertEquals(TimeSlotIntersectionType::START, $window1->intersectType($window6));
         $this->assertEquals(TimeSlotIntersectionType::END, $window6->intersectType($window1));
 
-        // CASE 6 - $window7 is fully overlapping on the begging of $window1 (same start)
+        // CASE 6 - $window7 is fully overlapping on the beginning of $window1 (same start)
         $this->assertEquals(TimeSlotIntersectionType::CONTAINS, $window1->intersectType($window7));
         $this->assertEquals(TimeSlotIntersectionType::END, $window7->intersectType($window1));
 
@@ -605,17 +592,17 @@ class TimeSlotTest extends TestCase
      */
     public function testResizeStart()
     {
-        // Crear un TimeSlot inicial con inicio a las 2023-07-05 10:00:00 y duración de 3600 segundos (1 hora).
+        // Create an initial TimeSlot starting at 2023-07-05 10:00:00 with a duration of 3600 seconds (1 hour).
         $initialSlot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600, ['resize_start'], 'PAYLOAD');
 
-        // Redimensionar el inicio a las 2023-07-05 09:00:00.
+        // Resize the start to 2023-07-05 09:00:00.
         $newSlot = $initialSlot->resizeStart(CarbonImmutable::parse('2023-07-05 09:00:00'));
 
-        // Verificar que el nuevo TimeSlot tiene el inicio esperado.
+        // Verify the new TimeSlot has the expected start.
         $this->assertEquals('2023-07-05 09:00:00', $newSlot->getStart()->format('Y-m-d H:i:s'));
-        // Verificar que el nuevo TimeSlot tiene el final esperado.
+        // Verify the new TimeSlot has the expected end.
         $this->assertEquals('2023-07-05 11:00:00', $newSlot->getEnd()->format('Y-m-d H:i:s'));
-        // Verificar que la duración ha cambiado.
+        // Verify the duration has changed.
         $this->assertEquals(7200, $newSlot->getDuration());
 
         $this->assertEquals(['resize_start'], $newSlot->getTags());
@@ -623,25 +610,25 @@ class TimeSlotTest extends TestCase
 
         //-----------
 
-        // Redimensionar el inicio a las 2023-07-05 10:30:00.
+        // Resize the start to 2023-07-05 10:30:00.
         $newSlot = $initialSlot->resizeStart(CarbonImmutable::parse('2023-07-05 10:30:00'));
 
-        // Verificar que el nuevo TimeSlot tiene el inicio esperado.
+        // Verify the new TimeSlot has the expected start.
         $this->assertEquals('2023-07-05 10:30:00', $newSlot->getStart()->format('Y-m-d H:i:s'));
-        // Verificar que el nuevo TimeSlot tiene el final esperado.
+        // Verify the new TimeSlot has the expected end.
         $this->assertEquals('2023-07-05 11:00:00', $newSlot->getEnd()->format('Y-m-d H:i:s'));
 
-        // Verificar que la duración ha cambiado.
+        // Verify the duration has changed.
         $this->assertEquals(1800, $newSlot->getDuration());
 
         //-----------
 
         $this->expectException(InvalidArgumentException::class);
-        // Redimensionar el inicio a las 2023-07-05 11:30:00. (Despues del final)
+        // Resize the start to 2023-07-05 11:30:00. (After the end)
         $initialSlot->resizeStart(CarbonImmutable::parse('2023-07-05 11:30:00'));
 
         $this->expectException(InvalidArgumentException::class);
-        // Redimensionar el inicio a las 2023-07-05 11:00:00. (Exactamente al final)
+        // Resize the start to 2023-07-05 11:00:00. (Exactly at the end)
         $initialSlot->resizeStart(CarbonImmutable::parse('2023-07-05 11:00:00'));
     }
 
@@ -650,17 +637,17 @@ class TimeSlotTest extends TestCase
      */
     public function testResizeEnd()
     {
-        // Crear un TimeSlot inicial con inicio a las 2023-07-05 10:00:00 y duración de 3600 segundos (1 hora).
+        // Create an initial TimeSlot starting at 2023-07-05 10:00:00 with a duration of 3600 seconds (1 hour).
         $initialSlot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600, ['resize_end'], 'PAYLOAD');
 
-        // Redimensionar el final a las 2023-07-05 11:30:00.
+        // Resize the end to 2023-07-05 11:30:00.
         $newSlot = $initialSlot->resizeEnd(CarbonImmutable::parse('2023-07-05 11:30:00'));
 
-        // Verificar que el nuevo TimeSlot tiene el inicio esperado.
+        // Verify the new TimeSlot has the expected start.
         $this->assertEquals('2023-07-05 10:00:00', $newSlot->getStart()->format('Y-m-d H:i:s'));
-        // Verificar que el nuevo TimeSlot tiene el final esperado.
+        // Verify the new TimeSlot has the expected end.
         $this->assertEquals('2023-07-05 11:30:00', $newSlot->getEnd()->format('Y-m-d H:i:s'));
-        // Verificar que la duración ha cambiado.
+        // Verify the duration has changed.
         $this->assertEquals(5400, $newSlot->getDuration());
 
         $this->assertEquals(['resize_end'], $newSlot->getTags());
@@ -668,24 +655,24 @@ class TimeSlotTest extends TestCase
 
         //-----------
 
-        // Redimensionar el inicio a las 2023-07-05 10:30:00.
+        // Resize the end to 2023-07-05 10:30:00.
         $newSlot = $initialSlot->resizeEnd(CarbonImmutable::parse('2023-07-05 10:30:00'));
 
-        // Verificar que el nuevo TimeSlot tiene el inicio esperado.
+        // Verify the new TimeSlot has the expected start.
         $this->assertEquals('2023-07-05 10:00:00', $newSlot->getStart()->format('Y-m-d H:i:s'));
-        // Verificar que el nuevo TimeSlot tiene el final esperado.
+        // Verify the new TimeSlot has the expected end.
         $this->assertEquals('2023-07-05 10:30:00', $newSlot->getEnd()->format('Y-m-d H:i:s'));
-        // Verificar que la duración ha cambiado.
+        // Verify the duration has changed.
         $this->assertEquals(1800, $newSlot->getDuration());
 
         //-----------
 
         $this->expectException(InvalidArgumentException::class);
-        // Redimensionar el inicio a las 2023-07-05 11:30:00. (antes del inicio)
+        // Resize the end to a time before the start.
         $initialSlot->resizeEnd(CarbonImmutable::parse('2023-07-05 09:45:00'));
 
         $this->expectException(InvalidArgumentException::class);
-        // Redimensionar el inicio a las 2023-07-05 11:30:00. (exactamente al inicio)
+        // Resize the end to exactly the start.
         $initialSlot->resizeEnd(CarbonImmutable::parse('2023-07-05 10:00:00'));
     }
 
@@ -694,10 +681,10 @@ class TimeSlotTest extends TestCase
      */
     public function testResize()
     {
-        // Crear un TimeSlot inicial con inicio a las 2023-07-05 10:00:00 y duración de 3600 segundos (1 hora).
+        // Create an initial TimeSlot starting at 2023-07-05 10:00:00 with a duration of 3600 seconds (1 hour).
         $initialSlot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600, ['resize'], 'PAYLOAD');
 
-        // Redimensionar el inicio a las 2023-07-05 09:00:00 y el final a las 2023-07-05 11:30:00.
+        // Resize the start to 2023-07-05 09:00:00 and the end to 2023-07-05 11:30:00.
         $newSlot = $initialSlot->resize(
             TimeSlot::make(
                 CarbonImmutable::parse('2023-07-05 09:00:00'),
@@ -708,11 +695,11 @@ class TimeSlotTest extends TestCase
         $this->assertEquals(['resize'], $newSlot->getTags());
         $this->assertEquals('PAYLOAD', $newSlot->getPayload());
 
-        // Verificar que el nuevo TimeSlot tiene el inicio y el final esperados.
+        // Verify the new TimeSlot has the expected start and end.
         $this->assertEquals('2023-07-05 09:00:00', $newSlot->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-05 11:30:00', $newSlot->getEnd()->format('Y-m-d H:i:s'));
 
-        // Verificar que la duración se ha actualizado correctamente.
+        // Verify the duration has been updated correctly.
         $this->assertEquals(9000, $newSlot->getDuration());
     }
 
@@ -721,32 +708,32 @@ class TimeSlotTest extends TestCase
      */
     public function testFitInWindow()
     {
-        // Crear una ventana de tiempo con inicio a las 2023-07-05 09:30:00 y final a las 2023-07-05 11:30:00.
-        $window = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 7200); // 2 horas de duración.
+        // Create a time window.
+        $window = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 7200); // 2 hours duration.
 
-        // slot esta completamente contenido, es igual que la ventana, el slot esta dentro de la ventana
+        // slot fully contained, equal to the window, the slot is inside the window
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 7200, ['fitIn'], 'PAYLOAD');
         $adjustedSlot = $slot->fitIn($window);
         $this->assertEquals($slot, $adjustedSlot);
         $this->assertEquals(['fitIn'], $slot->getTags());
         $this->assertEquals('PAYLOAD', $slot->getPayload());
 
-        // slot esta completamente contenido, coincide el principio, el slot esta dentro de la ventana
+        // slot fully contained, start matches, the slot is inside the window
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertEquals($slot, $adjustedSlot);
 
-        // slot esta completamente contenido, en el medio, el slot esta dentro de la ventana
+        // slot fully contained, in the middle, the slot is inside the window
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:30:00'), 3600);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertEquals($slot, $adjustedSlot);
 
-        // slot esta completamente contenido, coincide el final, el slot esta dentro de la ventana
+        // slot fully contained, end matches, the slot is inside the window
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 11:00:00'), 3600);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertEquals($slot, $adjustedSlot);
 
-        // slot se tiene que recortar por delante, el slot esta dentro de la ventana
+        // slot must be trimmed at the front, the slot is inside the window
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 09:30:00'), 3600);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertInstanceOf(TimeSlot::class, $adjustedSlot);
@@ -754,7 +741,7 @@ class TimeSlotTest extends TestCase
         $this->assertEquals('2023-07-05 10:30:00', $adjustedSlot->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals(1800, $adjustedSlot->getDuration());
 
-        // slot se tiene que recortar por detras, el slot esta dentro de la ventana
+        // slot must be trimmed at the back, the slot is inside the window
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:30:00'), 7200);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertInstanceOf(TimeSlot::class, $adjustedSlot);
@@ -762,12 +749,12 @@ class TimeSlotTest extends TestCase
         $this->assertEquals('2023-07-05 12:00:00', $adjustedSlot->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals(5400, $adjustedSlot->getDuration());
 
-        // slot esta completamente fuera de la ventana por la izquierda
+        // slot is completely outside the window on the left
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 06:00:00'), 3600);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertFalse($adjustedSlot);
 
-        // slot esta completamente fuera de la ventana por la derecha
+        // slot is completely outside the window on the right
         $slot = new TimeSlot(CarbonImmutable::parse('2023-07-05 13:00:00'), 3600);
         $adjustedSlot = $slot->fitIn($window);
         $this->assertFalse($adjustedSlot);
@@ -779,10 +766,10 @@ class TimeSlotTest extends TestCase
      */
     public function testCutWith()
     {
-        // Crear un TimeSlot con inicio a las 2023-07-05 10:00:00 y duración de 3600 segundos (1 hora).
+        // Create a TimeSlot starting at 2023-07-05 10:00:00 with a duration of 3600 seconds (1 hour).
         $slot_target = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600, ['cutWith'], 'PAYLOAD');
 
-        // Caso 1: $cutter corta el principio de $slot
+        // Case 1: $cutter cuts the start of $slot
         $cutter_start = new TimeSlot(CarbonImmutable::parse('2023-07-05 09:45:00'), 1800);
         $cutSlots = $slot_target->cutWith($cutter_start);
         $this->assertCount(1, $cutSlots);
@@ -793,39 +780,39 @@ class TimeSlotTest extends TestCase
         $this->assertEquals(['cutWith'], $cutSlots[0]->getTags());
         $this->assertEquals('PAYLOAD', $cutSlots[0]->getPayload());
 
-        // Caso 2: $cutter corta el medio de $slot
-        $cutter_middle = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:15:00'), 1800); // 30 minutos de duración.
+        // Case 2: $cutter cuts the middle of $slot
+        $cutter_middle = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:15:00'), 1800); // 30 minutes duration.
 
         $cutSlots = $slot_target->cutWith($cutter_middle);
         $this->assertCount(2, $cutSlots);
         $this->assertEquals('2023-07-05 10:00:00', $cutSlots[0]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-05 10:15:00', $cutSlots[0]->getEnd()->format('Y-m-d H:i:s'));
-        $this->assertEquals(900, $cutSlots[0]->getDuration()); // Duración de 15 minutos.
+        $this->assertEquals(900, $cutSlots[0]->getDuration()); // 15 minutes duration.
         $this->assertEquals(['cutWith'], $cutSlots[0]->getTags());
         $this->assertEquals('PAYLOAD', $cutSlots[0]->getPayload());
         $this->assertEquals('2023-07-05 10:45:00', $cutSlots[1]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-05 11:00:00', $cutSlots[1]->getEnd()->format('Y-m-d H:i:s'));
-        $this->assertEquals(900, $cutSlots[1]->getDuration()); // Duración de 15 minutos.
+        $this->assertEquals(900, $cutSlots[1]->getDuration()); // 15 minutes duration.
         $this->assertEquals(['cutWith'], $cutSlots[1]->getTags());
         $this->assertEquals('PAYLOAD', $cutSlots[1]->getPayload());
 
-        // Caso 2: $cutter corta el final de $slot
-        $cutter_end = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:45:00'), 1800); // 30 minutos de duración.
+        // Case 2b: $cutter cuts the end of $slot
+        $cutter_end = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:45:00'), 1800); // 30 minutes duration.
         $cutSlots = $slot_target->cutWith($cutter_end);
         $this->assertCount(1, $cutSlots);
         $this->assertEquals('2023-07-05 10:00:00', $cutSlots[0]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-05 10:45:00', $cutSlots[0]->getEnd()->format('Y-m-d H:i:s'));
-        $this->assertEquals(2700, $cutSlots[0]->getDuration()); // Duración de 15 minutos.
+        $this->assertEquals(2700, $cutSlots[0]->getDuration()); // 45 minutes duration.
 
-        // Caso 3: $cutter no toca con $slot
-        $cutter_no_touch = new TimeSlot(CarbonImmutable::parse('2023-07-05 11:00:00'), 1800); // 30 minutos de duración.
+        // Case 3: $cutter does not touch $slot
+        $cutter_no_touch = new TimeSlot(CarbonImmutable::parse('2023-07-05 11:00:00'), 1800); // 30 minutes duration.
         $cutSlots = $slot_target->cutWith($cutter_no_touch);
         $this->assertFalse($cutSlots);
 
-        // Caso 4: $cutter es exactamente igual que $slot
-        $cutter_exact = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600); // Igual que $slot.
+        // Case 4: $cutter is exactly equal to $slot
+        $cutter_exact = new TimeSlot(CarbonImmutable::parse('2023-07-05 10:00:00'), 3600); // Same as $slot.
         $cutSlots = $slot_target->cutWith($cutter_exact);
-        $this->assertCount(0, $cutSlots); // Debería devolver un array vacío.
+        $this->assertCount(0, $cutSlots); // Should return an empty array.
 
     }
 

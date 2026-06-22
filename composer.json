@@ -5,8 +5,7 @@
     "license": "MIT",
     "authors": [
         {
-            "name": "mdps",
-            "email": "midepa@gmail.com"
+            "name": "mdps"
         }
     ],
     "require": {

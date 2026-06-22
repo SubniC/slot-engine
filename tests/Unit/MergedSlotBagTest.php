@@ -139,7 +139,7 @@ class MergedSlotBagTest extends TestCase
         $this->assertTrue($result);
         $this->assertEquals(0, $mergedSlotBag->count());
 
-        // This slot starts 30minutes before than the bag window, the start mus be trimmed to window->start()
+        // This slot starts 30 minutes before the bag window, the start must be trimmed to window->start()
         $slot1 = new TimeSlot(
             CarbonImmutable::parse('2023-07-01 9:30:00'),
             3600 // 1 hour
@@ -150,7 +150,7 @@ class MergedSlotBagTest extends TestCase
         $this->assertEquals('2023-07-01 10:00:00', $mergedSlotBag[0]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-01 10:30:00', $mergedSlotBag[0]->getEnd()->format('Y-m-d H:i:s'));
 
-        // This slot ends 30minutes after the bag window, the slot->end must be trimmed to window->end()
+        // This slot ends 30 minutes after the bag window, the slot->end must be trimmed to window->end()
         $slot2 = new TimeSlot(
             CarbonImmutable::parse('2023-07-01 11:30:00'),
             5400 // 1 hour 30 minutes
@@ -169,13 +169,7 @@ class MergedSlotBagTest extends TestCase
             3600 // 1 hour
         );
 
-        //        dump((string)$slot3);
-        //        SlotEngine::printAppointmentList($mergedSlotBag);
         $result = $mergedSlotBag->addOneEvenPartially($slot3);
-        //        SlotEngine::printAppointmentList($mergedSlotBag);
-
-        //        dd($result, $mergedSlotBag[0]->touches($mergedSlotBag[1]), $mergedSlotBag[0]->intersects($mergedSlotBag[1]));
-        //        dd($mergedSlotBag, $result);
         $this->assertTrue($result);
         $this->assertEquals(1, $mergedSlotBag->count());
         $this->assertEquals('2023-07-01 10:00:00', $mergedSlotBag[0]->getStart()->format('Y-m-d H:i:s'));
@@ -208,7 +202,7 @@ class MergedSlotBagTest extends TestCase
         // Add many relevant slots
         $slots = [
             new TimeSlot(
-                CarbonImmutable::parse('2023-07-01 23:30:00'), //Este se sale de la ventana
+                CarbonImmutable::parse('2023-07-01 23:30:00'), // This one falls outside the window
                 3600 // 1 hour
             ),
             new TimeSlot(
@@ -244,7 +238,7 @@ class MergedSlotBagTest extends TestCase
                 7200 // 2 hours
             ),
             new TimeSlot(
-                CarbonImmutable::parse('2023-08-01 22:30:00'), //Este se sale de la ventana
+                CarbonImmutable::parse('2023-08-01 22:30:00'), // This one falls outside the window
                 7200 // 2 hours
             ),
         ];
@@ -312,7 +306,7 @@ class MergedSlotBagTest extends TestCase
     {
         $mergedSlotBag = new MergedSlotBag(new TimeSlot(CarbonImmutable::parse('2023-07-04'), 259200));
 
-        // Crear los slots desordenados
+        // Create the slots out of order
         $slot1 = new TimeSlot(
             CarbonImmutable::parse('2023-07-05 10:00'),
             3600
@@ -334,16 +328,16 @@ class MergedSlotBagTest extends TestCase
             5400
         );
 
-        // Añadir los slots al calendario
+        // Add the slots to the calendar
         $mergedSlotBag->addOne($slot5);
         $mergedSlotBag->addOne($slot1);
         $mergedSlotBag->addOne($slot4);
         $mergedSlotBag->addOne($slot2);
         $mergedSlotBag->addOne($slot3);
 
-        // Obtener los slots ordenados del calendario
+        // Get the sorted slots from the calendar
         $slots = $mergedSlotBag->getSlots();
-        // Verificar que los slots están ordenados correctamente
+        // Verify the slots are sorted correctly
         $expectedSlots = [$slot2, $slot1, $slot3, $slot4, $slot5];
         $this->assertEquals($expectedSlots, $slots);
     }
@@ -355,7 +349,7 @@ class MergedSlotBagTest extends TestCase
     {
         $mergedSlotBag = new MergedSlotBag(new TimeSlot(CarbonImmutable::parse('2023-07-04'), 259200));
 
-        // Crear los slots desordenados
+        // Create the slots out of order
         $slot2 = new TimeSlot(
             CarbonImmutable::parse('2023-07-05 09:00'),
             1800
@@ -377,7 +371,7 @@ class MergedSlotBagTest extends TestCase
             5400
         );
 
-        // Añadir los slots al calendario
+        // Add the slots to the calendar
         $mergedSlotBag->addOne($slot5);
         $mergedSlotBag->addOne($slot1);
         $mergedSlotBag->addOne($slot4);
@@ -543,7 +537,7 @@ class MergedSlotBagTest extends TestCase
         $this->assertEquals('2023-07-01 08:00:00', $mergedSlotBag[1]->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals(2, $mergedSlotBag->count());
 
-        //Este se queda en medio de los dos que ya teniamos de antes
+        // This one falls between the two we already had
         $slot5 = new TimeSlot(
             CarbonImmutable::parse('2023-07-01 06:30:00'),
             1800
@@ -561,7 +555,7 @@ class MergedSlotBagTest extends TestCase
         $this->assertEquals('2023-07-01 08:00:00', $mergedSlotBag[2]->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals(3, $mergedSlotBag->count());
 
-        // Este va a recortar el final del primero, se va a comer el segundo entero y le va a cortar el principio al tercero
+        // This trims the end of the first, consumes the second entirely, and cuts the start of the third
         $slot6_to_remove = new TimeSlot(
             CarbonImmutable::parse('2023-07-01 06:03:00'),
             3600 + 60 * 4

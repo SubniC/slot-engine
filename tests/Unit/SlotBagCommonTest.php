@@ -176,7 +176,7 @@ class SlotBagCommonTest extends TestCase
             86400
         ));
 
-        // Creando 10 slots estratégicamente colocados
+        // Create 10 strategically placed slots
         $slots = [];
         $slots[] = new TimeSlot(CarbonImmutable::parse('2023-07-10 09:00:00'), 20 * 60); // 09:00 - 09:20
         $slots[] = new TimeSlot(CarbonImmutable::parse('2023-07-10 09:25:00'), 20 * 60); // 09:25 - 09:45
@@ -191,7 +191,7 @@ class SlotBagCommonTest extends TestCase
 
         $slotBag->addMany($slots);
 
-        // CASO 1: checkSlot intersecta con el último slot.
+        // CASE 1: checkSlot intersects the last slot.
         //    |-------|             checkSlot
         //              |----|      Slot[8]
         //                    |------------------| Slot[9]
@@ -202,7 +202,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertEquals($slots[9], $interslot);
 
-        // CASO 2: checkSlot intersecta solo con el primer slot.
+        // CASE 2: checkSlot intersects only the first slot.
         //       |---|            checkSlot
         //  |----------|         Slot[0]
         //              |---------| Slot[1]
@@ -213,7 +213,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertEquals($slots[0], $interslot);
 
-        // CASO 3: checkSlot intersecta con el primer y el segundo slot.
+        // CASE 3: checkSlot intersects the first and second slots.
         //   |---------------|   checkSlot
         //  |----------|         Slot[0]
         //              |---------| Slot[1]
@@ -224,7 +224,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertEquals($slots[0], $interslot);
 
-        // CASO 4: checkSlot no intersecta con ningún slot pero está entre dos slots.
+        // CASE 4: checkSlot intersects no slot but lies between two slots.
         //               |---|   checkSlot
         //  |----------|         Slot[0]
         //              |---------| Slot[1]
@@ -235,7 +235,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertNull($interslot);
 
-        // CASO 5: checkSlot es exactamente igual a slot2.
+        // CASE 5: checkSlot is exactly equal to slot2.
         //              |---------| checkSlot
         //  |----------|         Slot[0]
         //              |---------| Slot[1]
@@ -246,7 +246,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertEquals($slots[1], $interslot);
 
-        // CASO 6: checkSlot comienza exactamente donde termina slot1 y termina donde comienza slot2.
+        // CASE 6: checkSlot starts exactly where slot1 ends and ends where slot2 starts.
         //              |---|       checkSlot
         //  |----------|             Slot[1]
         //              |---------| Slot[2]
@@ -258,7 +258,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertNull($interslot);
 
-        // CASO 7: Todos los slots están después del checkSlot sin intersección.
+        // CASE 7: All slots are after checkSlot with no intersection.
         // |-------|                 checkSlot
         //           |----------|   Slot[1]
         //                       |---------| Slot[2]
@@ -269,7 +269,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertNull($interslot);
 
-        // CASO 8: checkSlot contiene a todos los slots dentro de él.
+        // CASE 8: checkSlot contains all slots within it.
         // |-------------------------------|   checkSlot
         //  |----------|                      Slot[0]
         //              |---------|          Slot[1]
@@ -281,7 +281,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertEquals($slots[0], $interslot);
 
-        // CASO 9: checkSlot intersecta con los primeros 3 slots.
+        // CASE 9: checkSlot intersects the first 3 slots.
         // |-------------------|           checkSlot
         //  |----------|                      Slot[0]
         //              |---------|          Slot[1]
@@ -293,7 +293,7 @@ class SlotBagCommonTest extends TestCase
         $interslot = $slotBag->getFirstIntersectingWith($checkSlot);
         $this->assertEquals($slots[0], $interslot);
 
-        // CASO 10: checkSlot intersecta con el ultimo y penultimo slot.
+        // CASE 10: checkSlot intersects the last and second-to-last slots.
         //                                       |-----| checkSlot
         //            |----------|                Slot[7]
         //                        |---------|    Slot[8]
@@ -564,7 +564,7 @@ class SlotBagCommonTest extends TestCase
      */
     public function testSplitWithEmptyBag()
     {
-        // Initialize an SlotBag with a total duration of 900 seconds (15 minutes)
+        // Initialize a SlotBag with a total duration of 900 seconds (15 minutes)
         $timeSlot = new TimeSlot(CarbonImmutable::parse('2023-07-01 00:00:00'), 900);
         $slotBag = new SlotBag($timeSlot);
 
@@ -588,8 +588,8 @@ class SlotBagCommonTest extends TestCase
      */
     public function testSplitWithInvalidDuration(): void
     {
-        // Intenta dividir con una duración inválida (mayor que la duración total del slot)
-        // En este caso, esperamos que se lance una excepción
+        // Attempt to split with an invalid duration (greater than the slot's total duration).
+        // In this case we expect an exception to be thrown.
 
         $timeSlot = new TimeSlot(CarbonImmutable::parse('2023-07-01 00:00:00'), 900);
         $slotBag = new SlotBag($timeSlot);
@@ -682,7 +682,7 @@ class SlotBagCommonTest extends TestCase
         $slotBag->addOne($slot1);
         $slotBag->addOne($slot2);
 
-        // Comprueba que el primer elemento se puede obtener con el índice 0.
+        // Check that the first element can be obtained with index 0.
         $this->assertTrue($slot2->equals($slotBag[0]));
         $this->assertTrue($slot1->equals($slotBag[1]));
     }
@@ -800,7 +800,7 @@ class SlotBagCommonTest extends TestCase
             7200,
         );
 
-        //Fuera de la ventana!
+        // Outside the window!
         $slot3 = new TimeSlot(
             CarbonImmutable::parse('2023-07-15 07:00:00'),
             3600,
@@ -844,7 +844,7 @@ class SlotBagCommonTest extends TestCase
             1789,
         );
 
-        //Fuera de la ventana!
+        // Outside the window!
         $slot3 = new TimeSlot(
             CarbonImmutable::parse('2023-07-15 07:00:00'),
             3600,
@@ -972,9 +972,6 @@ class SlotBagCommonTest extends TestCase
         $result = $slotBag->addOne($slot2);
         $this->assertTrue($result);
 
-        //        (new SlotTools())->printAppointmentList($slotBag);
-        //        dd();
-
         $this->assertEquals('2023-07-01 06:00:00', $slotBag[0]->getStart()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-01 07:00:00', $slotBag[0]->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals('2023-07-01 07:00:00', $slotBag[1]->getStart()->format('Y-m-d H:i:s'));
@@ -1010,7 +1007,7 @@ class SlotBagCommonTest extends TestCase
         $this->assertEquals('2023-07-01 08:00:00', $slotBag[1]->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals(2, $slotBag->count());
 
-        //Este se queda en medio de los dos que ya teniamos de antes
+        // This one falls between the two we already had
         $slot5 = new TimeSlot(
             CarbonImmutable::parse('2023-07-01 06:30:00'),
             1800
@@ -1028,7 +1025,7 @@ class SlotBagCommonTest extends TestCase
         $this->assertEquals('2023-07-01 08:00:00', $slotBag[2]->getEnd()->format('Y-m-d H:i:s'));
         $this->assertEquals(3, $slotBag->count());
 
-        // Este va a recortar el final del primero, se va a comer el segundo entero y le va a cortar el principio al tercero
+        // This trims the end of the first, consumes the second entirely, and cuts the start of the third
         $slot6_to_remove = new TimeSlot(
             CarbonImmutable::parse('2023-07-01 06:03:00'),
             3600 + 60 * 4

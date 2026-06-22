@@ -122,8 +122,6 @@ class BestFitAlgorithm implements SchedulingAlgorithmInterface
         return $bestSlot;
     }
 
-    // calculateFit doesn't need the second parameter anymore
-
     private function calculateFit(array $slots, TimeSlot $potentialSlot): int
     {
         $fit = 0;
@@ -131,7 +129,7 @@ class BestFitAlgorithm implements SchedulingAlgorithmInterface
 
         foreach ($slots as $slot) {
             if ($slot->intersects($potentialSlot)) {
-                return 0; // Hay superposición, el ajuste es nulo
+                return 0; // There is an overlap, so the fit is zero.
             }
 
             $distance = $slot->getDistanceToSlot($potentialSlot);

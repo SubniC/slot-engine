@@ -68,11 +68,9 @@ class SlotBagTest extends TestCase
 
     public function testAddSlotOrder()
     {
-        //TODO: Falta comprobar si inserta bien en orden los registros mergeados!
-
         $slotBag = new SlotBag(new TimeSlot(CarbonImmutable::parse('2023-07-04'), 259200));
 
-        // Crear los slots desordenados
+        // Create the slots out of order
         $slot1 = new TimeSlot(
             CarbonImmutable::parse('2023-07-05 10:00'),
             3600
@@ -94,17 +92,17 @@ class SlotBagTest extends TestCase
             5400
         );
 
-        // Añadir los slots al slotbagio
+        // Add the slots to the SlotBag
         $slotBag->addOne($slot5);
         $slotBag->addOne($slot1);
         $slotBag->addOne($slot4);
         $slotBag->addOne($slot2);
         $slotBag->addOne($slot3);
 
-        // Obtener los slots ordenados del slotbagio
+        // Get the sorted slots from the SlotBag
         $slots = $slotBag->getSlots();
 
-        // Verificar que los slots están ordenados correctamente
+        // Verify the slots are sorted correctly
         $expectedSlots = [$slot2, $slot1, $slot3, $slot4, $slot5];
 
         $this->assertEquals($expectedSlots, $slots);
@@ -150,10 +148,10 @@ class SlotBagTest extends TestCase
 
         $slot2 = new TimeSlot(
             CarbonImmutable::parse('2023-07-05 10:05:00'),
-            3000 // 1 hour
+            3000 // 50 minutes
         );
 
-        //Los slots se intersectan
+        // The slots intersect
         $this->assertTrue($slot1->intersects($slot2));
 
         // Adding the first slot should succeed
@@ -246,7 +244,7 @@ class SlotBagTest extends TestCase
     {
         $slotBag = new SlotBag(new TimeSlot(CarbonImmutable::parse('2023-07-04'), 259200));
 
-        // Crear los slots desordenados
+        // Create the slots out of order
         $slot1 = new TimeSlot(
             CarbonImmutable::parse('2023-07-05 10:00'),
             3600
@@ -268,7 +266,7 @@ class SlotBagTest extends TestCase
             5400
         );
 
-        // Añadir los slots al $slotBag
+        // Add the slots to $slotBag
         $slotBag->addOne($slot5);
         $slotBag->addOne($slot1);
         $slotBag->addOne($slot4);
@@ -277,10 +275,10 @@ class SlotBagTest extends TestCase
 
         $slotBag->removeOne($slot1);
 
-        // Obtener los slots del slotBag
+        // Get the slots from $slotBag
         $slots = $slotBag->getSlots();
 
-        // Verificar que los slots están ordenados correctamente
+        // Verify the slots are sorted correctly
         $expectedSlots = [$slot2, $slot3, $slot4, $slot5];
 
         $this->assertEquals($expectedSlots, $slots);

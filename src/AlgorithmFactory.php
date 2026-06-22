@@ -20,7 +20,6 @@ class AlgorithmFactory
     {
         $files = glob(__DIR__.'/'.$path.'/*.php');
         foreach ($files as $file) {
-            //            require_once $file; //Necesario fuera de entorno laravel?
             $class = 'SlotEngine\\Algorithms\\'.basename($file, '.php');
             if (is_subclass_of($class, SchedulingAlgorithmInterface::class)) {
                 $this->add($class::getName(), $class);

@@ -17,11 +17,11 @@ class ServiceProviderTest extends TestCase
      */
     public function testServiceContainerIntegration()
     {
-        //Slot engine
+        // Slot engine
         $engine = app(SlotEngine::class);
         $this->assertInstanceOf(SlotEngine::class, $engine);
 
-        // Todo sacado del contenedor, slot de 1 dia
+        // Everything resolved from the container, 1-day slot
         $merged = app(MergedSlotBag::class);
         $this->assertInstanceOf(ISlotBag::class, $merged);
         $this->assertEquals(Carbon::now()->toDateString(), $merged->getWindow()->getStart()->toDateString());
@@ -37,7 +37,7 @@ class ServiceProviderTest extends TestCase
         $this->assertEquals(Carbon::now()->toDateString(), $ts->getStart()->toDateString());
         $this->assertEquals(24 * 3600, $ts->getDuration());
 
-        // Slot con parametros y bolsas con slot
+        // Slot with parameters and bags built from a slot
         $ts = app(TimeSlot::class, ['start' => now()->subDay(), 'duration' => 7200]);
         $this->assertInstanceOf(TimeSlot::class, $ts);
         $this->assertEquals(Carbon::now()->subDay()->toDateString(), $ts->getStart()->toDateString());
@@ -53,7 +53,7 @@ class ServiceProviderTest extends TestCase
         $this->assertEquals(Carbon::now()->subDay()->toDateString(), $merged->getWindow()->getStart()->toDateString());
         $this->assertEquals(7200, $merged->getWindow()->getDuration());
 
-        // Bolsas con inicio y fin
+        // Bags with start and end
         $merged = app(MergedSlotBag::class, ['start' => now()->subDays(2), 'duration' => 14400]);
         $this->assertInstanceOf(ISlotBag::class, $merged);
         $this->assertEquals(Carbon::now()->subDays(2)->toDateString(), $merged->getWindow()->getStart()->toDateString());

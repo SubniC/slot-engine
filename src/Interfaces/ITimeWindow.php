@@ -7,8 +7,6 @@ namespace SlotEngine\Interfaces;
 use SlotEngine\Enums\TimeSlotIntersectionType;
 use Carbon\CarbonImmutable;
 
-//TODO: Deberiamos reducir esta interface
-
 /**
  * Interface ITimeWindow
  *

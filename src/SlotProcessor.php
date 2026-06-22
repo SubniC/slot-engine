@@ -116,7 +116,7 @@ class SlotProcessor
             $bagSlots = array_merge($bagSlots, $bag->getSlots());
         }
 
-        // Ninguna bolsa que no sea null... no hemos generado nada...
+        // No non-null bag was provided, so nothing was generated.
         if (! $bagSlots && $start->eq(CarbonImmutable::create(9999, 12, 31, 23, 59, 59)) && $end->eq(CarbonImmutable::create(1, 1, 1, 0, 0, 0))) {
             return null;
         }

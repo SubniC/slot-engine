@@ -34,10 +34,6 @@ abstract class AbstractSlotBag implements ISlotBag
 
     protected int $assignedTime = 0;
 
-    // TODO: Estos tres metodos estaticos estoy por eliminarlos, en la operativa normal se hace con el SlotEngine o creando manualmente
-    //  los objetos...
-    //  Toda esta funcionalidad la ofrece tambien el SlotEngine
-
     /**
      * Statically create ISlotBag instances
      */
@@ -53,8 +49,6 @@ abstract class AbstractSlotBag implements ISlotBag
      */
     public static function fromSlotList(array $slotList): ?static
     {
-        //TODO: REVISAR
-
         if (! $slotList) {
             return null;
         }
@@ -127,7 +121,7 @@ abstract class AbstractSlotBag implements ISlotBag
     /**
      * Add a single time slot to the SlotBag.
      *
-     * Este metodo es un "template" y no puede ser modificado por herencia, las clases hijas deben implementar "add()"
+     * This is a template method and cannot be overridden by subclasses; child classes must implement "add()".
      *
      * @param  ITimeWindow  $slot  The time slot to add.
      * @return bool true if addition was successful, false otherwise.
@@ -174,7 +168,7 @@ abstract class AbstractSlotBag implements ISlotBag
         return $anyAdded;
     }
 
-    // Este metodo es un "template" y no puede ser modificado por herencia, las clases hijas deben implementar "remove()"
+    // This is a template method and cannot be overridden by subclasses; child classes must implement "remove()".
 
     /**
      * Remove a single time slot from the SlotBag.
@@ -185,8 +179,6 @@ abstract class AbstractSlotBag implements ISlotBag
     final public function removeOne(ITimeWindow $slot): bool
     {
         if ($this->remove($slot)) {
-            //TODO: Revisar,e sto no es correcto en los cortes ni el los removes parciales de las merges!
-            //HAcer un test que lo confirme!
             $this->assignedTime -= $slot->getDuration();
 
             return true;
@@ -218,7 +210,7 @@ abstract class AbstractSlotBag implements ISlotBag
      */
     public function cut(ITimeWindow $cutter): bool
     {
-        // If the window has no intersection with the bag window, it cant be removed
+        // If the window has no intersection with the bag window, it can't be removed
         // and the space it represents is not available on the slotbag.
         if (! $this->window->intersects($cutter)) {
             return false;
@@ -409,14 +401,14 @@ abstract class AbstractSlotBag implements ISlotBag
      * If $findFirst is false it will return the first intersecting slot it finds.
      *
      * @param  ITimeWindow  $slot  The target slot
-     * @param  bool  $findFirst  $true find teh first in bag, else return the first found.
+     * @param  bool  $findFirst  If true, find the first intersecting slot in the bag; otherwise return the first one found.
      * @return int Slot index on the bag or -1 if no slot intersects
      */
     protected function findIntersectionIndex(ITimeWindow $slot, bool $findFirst = true): int
     {
         $left = 0;
         $right = count($this) - 1;
-        // Primera busqueda binaria para encontrar algun slot que intersecte
+        // First binary search to find any slot that intersects
         while ($left <= $right) {
             $mid = (int) (($left + $right) / 2);
             $existingSlot = $this->slots[$mid];
@@ -424,7 +416,7 @@ abstract class AbstractSlotBag implements ISlotBag
                 if ($findFirst) {
                     $rightSecondSearch = $mid;
                     $leftSecondSearch = 0;
-                    // Segunda busqueda binaria regresiva para encontrar el PRIMER slot que intersecta.
+                    // Second, backward binary search to find the FIRST slot that intersects.
                     while ($leftSecondSearch <= $rightSecondSearch) {
                         $midSecondSearch = (int) (($leftSecondSearch + $rightSecondSearch) / 2);
                         $currentSlot = $this->slots[$midSecondSearch];
@@ -531,8 +523,6 @@ abstract class AbstractSlotBag implements ISlotBag
         return $copy;
     }
 
-    //TODO: Este metodo creo que sobra, todavía si se le pasara un TS y devolviera una bolsa con window igual a ese
-    // ts y los slots podria tener sentido, pero así por tiempo creo que no va a ser util nunca...
     /**
      * Splits the slot bag into multiple slot bags based on the provided duration.
      *
@@ -636,17 +626,6 @@ abstract class AbstractSlotBag implements ISlotBag
     {
         return (int) round(($this->assignedTime * 100) / $this->window->getDuration());
     }
-
-    //    /**
-    //     * Get the fragmentation rato of the SlotBag.
-    //     * A low value means the slots are together a high value means the slots are sepparated.
-    //     *
-    //     * @return int The usage percentage.
-    //     */
-    //    public function getFragmentationRate(): int
-    //    {
-    //        //TODO: Implementar bien, ver poc en SlotTools::calculateFragmentationRate()
-    //    }
 
     /**
      * Specify data which should be serialized to JSON

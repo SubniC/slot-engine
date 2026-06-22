@@ -140,10 +140,7 @@ class SlotEngine
     }
 
     /**
-     * TODO: Esto no me temrina de gustar, creo que debemos quitar los mixins y las automagias
-     *  y crear metodos proxy tipo invertToBag/inverToMergedBag mergeToBag/mergeToMergedBag
-     *  y los que haga falta exponer, luego podemos crearle facades al SlotTools y al SlotProcessor por si
-     *  se quieren usar estaticamente (especialmente practico para el slottools para depurar)
+     * Proxies undefined calls to the underlying SlotProcessor or SlotTools.
      *
      * @return mixed
      */

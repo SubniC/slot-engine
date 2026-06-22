@@ -22,8 +22,6 @@ final class MergedSlotBag extends AbstractSlotBag
      */
     protected function add(ITimeWindow $slot): bool
     {
-        // TODO: Optimizar rendimiento
-
         // Check if $slot is within $this->window, otherwise return false
         if (! $this->window->contains($slot)) {
             return false;
@@ -57,7 +55,6 @@ final class MergedSlotBag extends AbstractSlotBag
             }
             $currentIndex++;
         }
-        //        dump(sprintf("index %d indextoinser %d slots count %d total processed: %d", $index, $currentIndex, count($this->slots), $currentIndex-$index));
         array_splice($this->slots, $index, $currentIndex - $index, [$merged]);
 
         return true;
@@ -71,13 +68,12 @@ final class MergedSlotBag extends AbstractSlotBag
      */
     protected function remove(ITimeWindow $slot): bool
     {
-        // NOTA en las Merged, eliminar es un alias de cortar
+        // NOTE: in Merged bags, removing is an alias for cutting.
         if ($this->cut($slot)) {
-            // hay una particularidad, cortar ya controla el tiempo asignado
-            // asi que al ser este remove parte del metodo template removeSlot()
-            // de la clase padre y restarse la duracion de slot en caso de que la
-            // respuesta sea true, tenemos que "falsear" aquí sumándole la duracion del
-            // slot que se restara a continuación.
+            // There is a subtlety: cut() already manages the assigned time. Since this
+            // remove() is part of the parent's removeSlot() template method, which subtracts
+            // the slot duration when the result is true, we compensate here by adding the
+            // slot duration back so it is correctly subtracted next.
             $this->assignedTime += $slot->getDuration();
 
             return true;

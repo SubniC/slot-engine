@@ -18,19 +18,19 @@ class AlgorithmFactoryTest extends TestCase
     {
         $factory = new AlgorithmFactory();
 
-        // Registrar los algoritmos disponibles en la factoría
+        // Register the available algorithms in the factory
         $factory->add('firstfit', FirstFitAlgorithm::class);
         $factory->add('bestfit', BestFitAlgorithm::class);
 
-        // Obtener una instancia del algoritmo First Fit
+        // Get a First Fit algorithm instance
         $algorithm1 = $factory->create('firstfit');
         $this->assertInstanceOf(FirstFitAlgorithm::class, $algorithm1);
 
-        // Obtener una instancia del algoritmo Best Fit
+        // Get a Best Fit algorithm instance
         $algorithm2 = $factory->create('bestfit');
         $this->assertInstanceOf(BestFitAlgorithm::class, $algorithm2);
 
-        // Obtener una instancia de un algoritmo no registrado
+        // Requesting an unregistered algorithm throws
         $this->expectException(InvalidArgumentException::class);
         $factory->create('unknown_algorithm');
     }
@@ -44,14 +44,14 @@ class AlgorithmFactoryTest extends TestCase
 
         $this->assertEmpty($factory->getAvailableAlgorithms());
 
-        // Registrar los algoritmos disponibles en la factoría
+        // Register the available algorithms in the factory
         $factory->add('firstfit', FirstFitAlgorithm::class);
         $factory->add('bestfit', BestFitAlgorithm::class);
 
-        // Obtener la lista de algoritmos disponibles
+        // Get the list of available algorithms
         $algorithms = $factory->getAvailableAlgorithms();
 
-        // Verificar que la lista de algoritmos no está vacía y contiene los nombres esperados
+        // Verify the list is not empty and contains the expected names
         $this->assertNotEmpty($algorithms);
         $this->assertContains('firstfit', $algorithms);
         $this->assertContains('bestfit', $algorithms);
@@ -66,13 +66,13 @@ class AlgorithmFactoryTest extends TestCase
     {
         $factory = new AlgorithmFactory();
 
-        // Registrar los algoritmos disponibles en la factoría utilizando el autoload
+        // Register the available algorithms in the factory via autoload
         $factory->autoload('Algorithms');
 
-        // Obtener la lista de algoritmos disponibles
+        // Get the list of available algorithms
         $algorithms = $factory->getAvailableAlgorithms();
 
-        // Verificar que la lista de algoritmos no está vacía y contiene los nombres esperados
+        // Verify the list is not empty and contains the expected names
         $this->assertNotEmpty($algorithms);
         $this->assertContains('firstfit', $algorithms);
         $this->assertContains('bestfit', $algorithms);
@@ -84,9 +84,9 @@ class AlgorithmFactoryTest extends TestCase
     public function testAddingTwiceAnAlgorithmWithTheSameNameRaiseException()
     {
         $factory = new AlgorithmFactory();
-        // Registrar los algoritmos disponibles en la factoría
+        // Register the available algorithms in the factory
         $factory->add('firstfit', FirstFitAlgorithm::class);
-        // Obtener una instancia de un algoritmo no registrado
+        // Adding the same name twice throws
         $this->expectException(LogicException::class);
         $factory->add('firstfit', FirstFitAlgorithm::class);
     }

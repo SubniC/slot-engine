@@ -9,12 +9,12 @@ use InvalidArgumentException;
 class DurationParser
 {
     /**
-     * Valida y parsea la duración.
+     * Validates and parses the duration.
      *
-     * @param  int|string  $duration  La duración en segundos o cadena de duración.
-     * @return int La duración en segundos.
+     * @param  int|string  $duration  The duration in seconds or a duration string.
+     * @return int The duration in seconds.
      *
-     * @throws InvalidArgumentException Si la duración es inválida.
+     * @throws InvalidArgumentException If the duration is invalid.
      */
     public static function parseDuration(int|string $duration): int
     {
@@ -28,12 +28,12 @@ class DurationParser
     }
 
     /**
-     * Valida y parsea una cadena de duración y devuelve el valor en segundos.
+     * Validates and parses a duration string and returns the value in seconds.
      *
-     * @param  string  $durationString  La cadena de duración.
-     * @return int La duración en segundos.
+     * @param  string  $durationString  The duration string.
+     * @return int The duration in seconds.
      *
-     * @throws InvalidArgumentException Si el formato de la cadena de duración es inválido.
+     * @throws InvalidArgumentException If the duration string format is invalid.
      */
     protected static function validateAndParseDurationString(string $durationString): int
     {

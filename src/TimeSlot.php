@@ -13,10 +13,8 @@ use InvalidArgumentException;
 use JsonSerializable;
 use Ramsey\Uuid\Uuid;
 
-//TODO: Podemos crear una clase timepoint que herede de eesta y permita crear timeslots con duración 0
-
 /**
- * Clase base que representa una ventana de tiempo de duración > 0 con inicio y fin.
+ * Base value object representing a time window with a start, an end and a duration > 0.
  *
  * @SuppressWarnings(PHPMD.ElseExpression)
  */
@@ -61,7 +59,7 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
      *
      * @param  CarbonImmutable  $start  The start time of the window.
      * @param  int  $duration  Duration in seconds; must be > 0.
-     * @param  array  $tags  Array of string tags fot the timeslot
+     * @param  array  $tags  Array of string tags for the timeslot
      * @param  mixed|null  $payload  Payload to add to the timeslot, may be anything. Will be lost on merge.
      */
     public function __construct(CarbonInterface $start, int $duration, array $tags = [], mixed $payload = null)
@@ -132,10 +130,10 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
     }
 
     /**
-     * Comprueba si el objeto TimeSlot actual es igual a otro objeto.
+     * Checks whether the current TimeSlot object is equal to another object.
      *
-     * @param  mixed  $other  El objeto a comparar.
-     * @return bool True si los objetos son iguales, false en caso contrario.
+     * @param  mixed  $other  The object to compare against.
+     * @return bool True if the objects are equal, false otherwise.
      */
     public function equals(ITimeWindow $other): bool
     {
@@ -143,11 +141,11 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
     }
 
     /**
-     * Compara el inicio del objeto TimeSlot actual con otro objeto.
+     * Compares the start of the current TimeSlot object with another object.
      *
-     * @param  mixed  $other  El objeto a comparar.
-     * @return int Un número negativo si el inicio del objeto actual es anterior al inicio del otro objeto,
-     *             un número positivo si es posterior, o 0 si son iguales.
+     * @param  mixed  $other  The object to compare against.
+     * @return int A negative number if the current object's start is earlier than the other object's start,
+     *             a positive number if it is later, or 0 if they are equal.
      */
     public function compareStart(ITimeWindow $other): int
     {
@@ -165,11 +163,11 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
     }
 
     /**
-     * Compara el fin del objeto TimeSlot actual con otro objeto.
+     * Compares the end of the current TimeSlot object with another object.
      *
-     * @param  mixed  $other  El objeto a comparar.
-     * @return int Un número negativo si el fin del objeto actual es anterior al fin del otro objeto,
-     *             un número positivo si es posterior, o 0 si son iguales.
+     * @param  mixed  $other  The object to compare against.
+     * @return int A negative number if the current object's end is earlier than the other object's end,
+     *             a positive number if it is later, or 0 if they are equal.
      */
     public function compareEnd(ITimeWindow $other): int
     {
@@ -177,11 +175,11 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
     }
 
     /**
-     * Compara la duración del objeto TimeSlot actual con otro objeto.
+     * Compares the duration of the current TimeSlot object with another object.
      *
-     * @param  mixed  $other  El objeto a comparar.
-     * @return int Un número negativo si la duración del objeto actual es menor que la duración del otro objeto,
-     *             un número positivo si es mayor, o 0 si son iguales.
+     * @param  mixed  $other  The object to compare against.
+     * @return int A negative number if the current object's duration is less than the other object's duration,
+     *             a positive number if it is greater, or 0 if they are equal.
      */
     public function compareDuration(ITimeWindow $other): int
     {
@@ -416,7 +414,7 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
         $duration = $end->getTimestamp() - $start->getTimestamp();
         $tags = array_merge($this->tags, $other->getTags());
 
-        //TODO: No mergeamos las payload en esta operación, ¿es correcto?
+        // Note: payloads are not merged in this operation.
         return new self(
             $start,
             $duration,
@@ -428,7 +426,7 @@ final class TimeSlot implements ITimeWindow, JsonSerializable
     {
         // Calculate the intersection
         $intersectType = $frame->intersectType($this);
-        // If no intersection present, return false, we cant add a slot that does not intersect the bag window
+        // If no intersection present, return false; we can't add a slot that does not intersect the bag window
         if ($intersectType === TimeSlotIntersectionType::NONE) {
             return false;
         }

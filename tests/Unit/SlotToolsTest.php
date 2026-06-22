@@ -84,7 +84,6 @@ Displaying 28/28 columns, 168 total required characters, 0 current console width
 
 OUTPUT;
 
-        //        file_put_contents('testgantt.txt',SlotPrinter::asGanttString($blockedSlots, $availableSlots, $window));
         $actual = str_replace("\r\n", "\n", $this->tools->asGanttString($blockedSlots, $availableSlots, $window));
         $this->assertEquals($expectedOutput, $actual);
     }
@@ -102,19 +101,18 @@ OUTPUT;
 
         $this->assertInstanceOf(SlotBag::class, $slotBag);
 
-        // Verificar que la ventana de tiempo del SlotBag sea la esperada.
+        // Verify the SlotBag time window matches the expected one.
         $this->assertEquals($start, $slotBag->getWindow()->getStart());
         $this->assertEquals($end, $slotBag->getWindow()->getEnd());
 
-        // Verificar que la suma de duraciones en el SlotBag sea igual a la duración total esperada.
+        // Verify the sum of durations in the SlotBag equals the expected total duration.
         $this->assertEquals($start->diffInSeconds($end), $slotBag->getWindowTotalDuration());
 
-        // Verificar que el porcentaje de llenado esté dentro de un margen de error del porcentaje deseado.
+        // Verify the fill percentage is within an error margin of the desired percentage.
         $this->assertEquals($fillPercentage, $slotBag->getUsagePercent());
         $this->assertEquals($fillPercentage, $slotBag->getUsagePercent());
 
-        // Verificar que el número de slots sea mayor que cero.
+        // Verify the number of slots is greater than zero.
         $this->assertGreaterThan(0, $slotBag->count());
-        //        $this->tools->printAppointmentList($slotBag);
     }
 }

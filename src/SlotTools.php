@@ -43,7 +43,6 @@ class SlotTools
      */
     public function asAppointmentListString(array|ISlotBag $slots, string $title = 'SchedulerService'): string
     {
-        //TODO: Añadir los tags!
         $output = "\n| ".$title."\n";
         if ($slots instanceof ISlotBag) {
             $windowStart = $slots->getWindow()->getStart();
@@ -210,39 +209,34 @@ class SlotTools
      */
     public function generateRandomSlotBag(CarbonInterface $start, CarbonInterface $end, int $fillPercentage): SlotBag
     {
-        // Validar que el porcentaje esté en el rango de 0 a 100.
+        // The fill percentage must be in the 0..100 range.
         if ($fillPercentage < 0 || $fillPercentage > 100) {
-            throw new InvalidArgumentException('El porcentaje de llenado debe estar en el rango de 0 a 100.');
+            throw new InvalidArgumentException('The fill percentage must be in the range 0 to 100.');
         }
 
         $start = $start->toImmutable();
         $end = $end->toImmutable();
 
-        // Calcular la duración total en segundos.
+        // Total window duration in seconds.
         $duration = (int) abs($end->diffInSeconds($start));
 
-        // Calcular la cantidad de segundos que deben estar ocupados.
+        // Number of seconds that must be occupied.
         $totalSeconds = $duration * ($fillPercentage / 100);
 
-        // Crear una colección para almacenar los slots generados.
         $slots = [];
 
-        //TODO: No podemos usar el metodo generateRandomTimeSlot() de esta misma clase?
-
-        // Generar slots aleatorios hasta alcanzar el porcentaje de llenado.
+        // Generate random slots until the target fill percentage is reached.
         $occupiedSeconds = 0;
         while ($occupiedSeconds < $totalSeconds) {
-            // Generar una duración aleatoria para el slot (entre 1 y la mitad del tiempo restante).
+            // Random slot duration, capped at the remaining time and at 2 hours.
             $maxSlotDuration = (int) min($totalSeconds - $occupiedSeconds, 3600 * 2);
             $randomDuration = rand(300, $maxSlotDuration);
 
-            // Calcular el inicio del slot dentro de la ventana.
+            // Random slot start within the window.
             $slotStart = $start->addSeconds(rand(0, $duration - $randomDuration));
 
-            // Agregar el slot a la colección.
             $slots[] = TimeSlot::make($slotStart->toImmutable(), $randomDuration);
 
-            // Actualizar los segundos ocupados.
             $occupiedSeconds += $randomDuration;
         }
         $bag = new SlotBag(TimeSlot::make($start->toImmutable(), (int) abs($end->diffInSeconds($start))));
@@ -250,8 +244,6 @@ class SlotTools
 
         return $bag;
     }
-
-    //TODO: Esto es un metodo de apoyo sin testing, revisar!
 
     /**
      * Discretizes a time window into candidate fixed-duration TimeSlots
@@ -309,71 +301,67 @@ class SlotTools
      */
     public static function generateRandomTimeSlot(CarbonInterface $start, CarbonInterface $end, int $minDuration = 300, int $maxDuration = 28800): ITimeWindow
     {
-        // Asegurarse de que $start es anterior a $end
+        // Ensure $start is earlier than $end
         if ($start->greaterThan($end)) {
             throw new InvalidArgumentException('Start date must be earlier than end date.');
         }
 
-        // Verificar que los valores de duración sean coherentes
+        // Verify that the duration values are consistent
         if ($minDuration > $maxDuration) {
             throw new InvalidArgumentException('Minimum duration must be less than or equal to maximum duration.');
         }
 
-        // Calcular la diferencia total en segundos entre las dos fechas
+        // Calculate the total difference in seconds between the two dates
         $totalSeconds = (int) abs($start->diffInSeconds($end));
 
-        // Asegurarse de que haya suficiente espacio para el mínimo
+        // Ensure there is enough room for the minimum duration
         if ($totalSeconds < $minDuration) {
             throw new InvalidArgumentException('The difference between start and end is less than the minimum duration.');
         }
 
-        // Limitar la duración máxima al total de segundos disponible
+        // Cap the maximum duration to the total seconds available
         $maxDuration = min($maxDuration, $totalSeconds);
 
-        // Obtener un inicio aleatorio en segundos desde la fecha de inicio
+        // Pick a random start offset in seconds from the start date
         $randomStartSeconds = random_int(0, $totalSeconds - $minDuration);
 
-        // Obtener una duración aleatoria en segundos, acotada por las duraciones mínima y máxima
+        // Pick a random duration in seconds, bounded by the minimum and maximum durations
         $randomDurationSeconds = random_int($minDuration, min($maxDuration, $totalSeconds - $randomStartSeconds));
 
-        // Crear el TimeSlot aleatorio
+        // Create the random TimeSlot
         $randomStartTime = $start->addSeconds($randomStartSeconds);
 
         return new TimeSlot($randomStartTime, $randomDurationSeconds);
     }
-
-    //TODO: Este emtodo no tiene tests y es mas de debug que otra cosa, aunque se podria incorporar a la clase
-    // SlotBag si lo hacemos "inline" es decir, si calculamos su valor cada vez que cambia la bolsa y tenemos
-    // un valor siempre precalculado en lugar de tener que iterarla entera.
 
     public function calculateFragmentationRate(ISlotBag $slotBag): float
     {
         $fragmentCount = 0;
         $totalSlots = count($slotBag);
 
-        // Comprobar el espacio entre el inicio de la SlotBag y el primer TimeSlot
+        // Check the gap between the start of the SlotBag and the first TimeSlot
         if ($totalSlots > 0 && $slotBag[0]->compareStart($slotBag->getWindow()) > 0) {
             $fragmentCount++;
         }
 
-        // Comprobar el espacio entre los TimeSlots
+        // Check the gaps between the TimeSlots
         for ($i = 0; $i < $totalSlots - 1; $i++) {
             if ($slotBag[$i]->distanceTo($slotBag[$i + 1]) > 0) {
                 $fragmentCount++;
             }
         }
 
-        // Comprobar el espacio entre el último TimeSlot y el final de la SlotBag
+        // Check the gap between the last TimeSlot and the end of the SlotBag
         if ($totalSlots > 0 && $slotBag[$totalSlots - 1]->compareEnd($slotBag->getWindow()) < 0) {
             $fragmentCount++;
         }
 
-        // Si no hay slots, consideramos que toda la SlotBag es un fragmento
+        // If there are no slots, treat the whole SlotBag as a single fragment
         if ($totalSlots == 0) {
             $fragmentCount = 1;
         }
 
-        // Normalizamos la métrica para que esté entre 0 y 1
+        // Normalize the metric so it falls between 0 and 1
         $maxFragments = $totalSlots + 1;
 
         return $fragmentCount / $maxFragments;
